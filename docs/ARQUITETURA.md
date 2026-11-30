@@ -4,9 +4,9 @@
 
 O sistema antigo do banco apresenta lentidão em horários de pico, instabilidade e dificuldade de manutenção. A proposta precisa registrar entradas e saídas de valores e informar a posição consolidada do cliente ao longo do tempo. Por envolver dinheiro, a integridade tem prioridade sobre responder rapidamente a qualquer custo. Um saldo aparentemente disponível, mas incorreto, pode causar prejuízo.
 
-A solução foi dividida em uma prova de conceito simples e uma arquitetura de evolução. A primeira permite demonstrar as regras financeiras e a separação de responsabilidades. A segunda explica o que seria necessário para operar em um banco digital de verdade. Não considero o protótipo suficiente para produção.
+A solução consiste em um protótipo local e uma proposta de arquitetura para produção. O protótipo demonstra as regras financeiras e a separação de responsabilidades.
 
-Premissas para reduzir o escopo: uma moeda (BRL), contas sem cheque especial, valores positivos com até duas casas decimais, horário de registro definido pelo servidor, clientes/contas previamente cadastrados e sem transferências entre contas. Débitos e créditos são lançamentos independentes; uma transferência exigiria uma transação envolvendo as duas contas e regras adicionais. O enunciado não exige cadastro de usuários, Pix ou integração contábil.
+Premissas para reduzir o escopo: uma moeda (BRL), contas sem cheque especial, valores positivos com até duas casas decimais, horário de registro definido pelo servidor, clientes/contas previamente cadastrados e sem transferências entre contas. Débitos e créditos são lançamentos independentes; uma transferência exigiria uma transação envolvendo as duas contas e regras adicionais.
 
 ## 2. Arquitetura escolhida: monólito modular em camadas
 
@@ -34,7 +34,7 @@ Microsserviços permitem implantação e dimensionamento independentes, mas acre
 
 | Decisão | Justificativa | Alternativa e trade-off |
 |---|---|---|
-| Python | Obrigatório no enunciado; boa legibilidade | Java/C# possuem ecossistemas corporativos sólidos, mas não atendem à exigência de implementação em Python |
+| Python | Linguagem definida para o projeto; boa legibilidade | Java/C# possuem ecossistemas corporativos sólidos, mas ficam fora do escopo definido |
 | FastAPI | Rotas simples, validação e documentação da API | Flask também seria adequado, mas exigiria validação/documentação adicional; Django oferece recursos de que o protótipo não precisa |
 | SQLite e módulo sqlite3 | Banco em arquivo, sem instalação de servidor; SQL explícito | PostgreSQL exige infraestrutura, mas é mais adequado a escritas concorrentes e redundância; escolhido para a proposta de produção |
 | SQL direto parametrizado | Poucas consultas e facilita explicar o que ocorre na transação | ORM reduz SQL repetitivo em projetos maiores, mas adicionaria uma camada de abstração aqui |
@@ -160,13 +160,13 @@ Na implementação: clientes fictícios; uma chave de acesso configurada por var
 
 Na evolução: autenticação individual via provedor de identidade, MFA quando adequado, autorização por papel e por conta, menor privilégio, separação entre credenciais de aplicação e administração, TLS em trânsito, criptografia em repouso e backups criptografados. Segredos devem ficar em um gerenciador próprio com rotação; logs não podem registrar chaves, tokens ou dados financeiros desnecessários. A auditoria deve identificar quem iniciou cada operação, quando, qual conta foi afetada e o identificador de correlação, com acesso restrito e trilha protegida contra alterações. Dados reais não devem entrar no repositório público.
 
-A governança também deve definir finalidade de uso, retenção e acesso aos dados pessoais; não alego conformidade regulatória apenas por implementar validação e chave de acesso.
+A governança deve definir finalidade de uso, retenção e acesso aos dados pessoais. A validação de entrada e a chave de acesso não são suficientes para estabelecer conformidade regulatória.
 
 ## 8. Operação, recuperação e testes
 
 Indicadores propostos: latência p95 das consultas/escritas, taxa de respostas 5xx, bloqueios e deadlocks, saturação do pool, atraso de replicação, volume de chaves duplicadas e divergências de reconciliação. O objetivo é detectar degradação antes que o cliente veja saldos inconsistentes.
 
-Como ponto de partida para discussão com o banco, não como resultado medido: definir metas de latência e disponibilidade a partir do volume real; negociar RTO (tempo máximo de recuperação) e RPO (perda máxima aceitável de dados). Para lançamentos confirmados, a meta desejável é não perder registros (RPO zero dentro do conjunto de falhas coberto), o que exige redundância e verificação de recuperação. Backups devem ser testados, não apenas gerados. Após failover, reconciliar o histórico com posições materializadas e fontes contábeis antes de normalizar a operação.
+Os níveis de serviço devem estabelecer metas de latência e disponibilidade a partir do volume real; negociar RTO (tempo máximo de recuperação) e RPO (perda máxima aceitável de dados). Para lançamentos confirmados, a meta desejável é não perder registros (RPO zero dentro do conjunto de falhas coberto), o que exige redundância e verificação de recuperação. Backups devem ser testados, não apenas gerados. Após failover, reconciliar o histórico com posições materializadas e fontes contábeis antes de normalizar a operação.
 
 Os testes do protótipo cobrem entradas inválidas, saldo insuficiente, histórico, consolidação, persistência, rollback, concorrência, idempotência e respostas HTTP. Antes de produção, executar testes de carga com volume representativo (incluindo contas quentes), injeção de falhas de rede, perda de instância/banco, restauração de backup, autorização, segurança e reconciliação contábil. Não houve benchmark de alta carga neste trabalho.
 
@@ -176,8 +176,6 @@ Para modificar uma regra financeira, começar em `service.py` e criar ou ajustar
 
 A prioridade de evolução seria: primeiro, validar volume e requisitos de recuperação junto ao banco; depois migrar para PostgreSQL e testar concorrência; em seguida implantar autenticação individual, observabilidade, backups e recuperação; finalmente adicionar balanceamento e escala horizontal após medir os gargalos. Uma passagem para produção depende desses controles e de testes de segurança, carga e recuperação.
 
-## 10. Documentação e conclusão
+## 10. Documentação
 
-Para outro desenvolvedor evoluir a solução, considero essenciais o README de execução, modelo de dados, fluxo transacional, contrato da API, decisões e alternativas, cenários de falha, evidências dos testes e limites. Estes documentos ficam junto ao código para serem revisados quando a arquitetura mudar.
-
-A decisão central foi manter o registro financeiro consistente e reduzir a quantidade de componentes nesta fase. A mesma separação de responsabilidades permite evoluir o armazenamento e a infraestrutura depois, quando a demanda e os requisitos reais justificarem o custo. O protótipo demonstra o princípio; a proposta de produção descreve os próximos passos sem afirmar que eles já estão prontos.
+O README descreve a execução local. O contrato da API está em [API.md](API.md) e os cenários de teste em [VALIDACAO.md](VALIDACAO.md). O modelo de dados, os fluxos e as decisões arquiteturais estão neste documento.

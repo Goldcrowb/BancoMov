@@ -9,8 +9,8 @@ DEFAULT_DB = Path(__file__).with_name('bancomov.db')
 def conectar(caminho=DEFAULT_DB):
     banco = sqlite3.connect(caminho, timeout=5)
     banco.row_factory = sqlite3.Row
-    banco.execute('PRAGMA foreign_keys = ON')
     try:
+        banco.execute('PRAGMA foreign_keys = ON')
         yield banco
         banco.commit()
     except BaseException:
