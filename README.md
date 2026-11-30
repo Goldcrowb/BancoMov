@@ -100,18 +100,6 @@ O problema vem do `TestClient` de versões mais recentes do Starlette, não das 
 .\.venv\Scripts\python.exe -W error -m unittest discover -s tests -v
 ```
 
-Na versão antiga, se optar por manter o `TestClient` com o Starlette que solicita `httpx2`, substitua a linha `httpx>=0.27,<1` por `httpx2` no `requirements-dev.txt`. Versões antigas do Starlette ainda podem precisar de `httpx`; não misture as instruções de versões diferentes.
-
-**Nesta versão revisada, não é necessário instalar `httpx2`.** Os testes da API usam `httpx.AsyncClient` com `ASGITransport` diretamente, sem importar `fastapi.testclient` ou `starlette.testclient`. Assim, a dependência `httpx` continua no `requirements-dev.txt`, mas não passa pelo caminho que gera o aviso. Atualize o projeto inteiro (principalmente `tests/test_banco.py`) em vez de alterar apenas a dependência. Execute:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\.venv\Scripts\python.exe -m pip check
-.\.venv\Scripts\python.exe -W error -m compileall -q main.py database.py service.py tests
-.\.venv\Scripts\python.exe -W error -m unittest discover -s tests -v
-```
-
-Não retire `-W error` para esconder o warning. Caso ainda apareça `starlette.testclient` no traceback, confira se está executando o arquivo de testes da versão atualizada. Se houver conflito de instalação, extraia o ZIP revisado em uma pasta nova e crie um novo `.venv` seguindo as instruções iniciais.
 
 ### Outros problemas comuns
 
@@ -152,20 +140,6 @@ BancoMov_Simples/
 
 Para estudar antes da apresentação, comece pelas seções 2, 4, 5 e 6 de Arquitetura e depois execute a demonstração. Os componentes de produção são propostas justificadas, não serviços implantados. A interface web é um complemento à demonstração da arquitetura.
 
-## Publicar no GitHub
-
-Crie um repositório público novo em <https://github.com/new>, por exemplo `BancoMov`, sem README inicial. Na pasta extraída, execute (com Git instalado):
-
-```bash
- git init
- git add .
- git commit -m "Implementa protótipo BancoMov e documentação de arquitetura"
- git branch -M main
- git remote add origin https://github.com/SEU-USUARIO/BancoMov.git
- git push -u origin main
-```
-
-Substitua `SEU-USUARIO` pelo seu usuário. Se o Git solicitar, autentique-se na sua conta e configure nome/e-mail de autoria. Confirme que o repositório está público, os documentos aparecem e o workflow de testes passa na aba Actions. Abra o endereço do repositório em uma janela anônima para verificar que o professor consegue acessá-lo sem login. Envie o link do repositório, conforme as instruções do professor. O prazo anotado no enunciado é 06/12 às 16h. Não publique chaves reais, arquivos de banco, ambientes virtuais ou dados de clientes.
 
 ## Limites
 
