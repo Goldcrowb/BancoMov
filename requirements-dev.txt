@@ -1,0 +1,3 @@
+-r requirements.txt
+# Cliente HTTP usado diretamente nos testes ASGI (sem Starlette TestClient).
+httpx>=0.27,<1

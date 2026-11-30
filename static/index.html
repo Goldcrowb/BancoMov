@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>BancoMov</title><link rel="stylesheet" href="/static/style.css"></head>
+<body>
+<header><div><strong>BancoMov</strong><small> | Sistema interno de movimentações</small></div><span>Ambiente acadêmico</span></header>
+<main>
+<h1>Movimentações financeiras</h1><p class="muted">Consulte saldos e registre créditos e débitos em contas fictícias.</p>
+<section class="access"><label>Chave de acesso<input id="chave" type="password" autocomplete="off" placeholder="Chave configurada no terminal"></label><label>Cliente<select id="cliente"><option value="1">Cliente A</option><option value="2">Cliente B</option></select></label><button id="consultar">Consultar</button></section>
+<div class="grid">
+<section><p class="muted">Saldo consolidado</p><h2 id="saldo">—</h2><p id="referencia" class="muted">Nenhuma consulta realizada.</p><div id="contas"></div><label>Consultar posição histórica (horário local)<input id="data" type="datetime-local" step="1"></label><div class="actions"><button id="historico" class="secondary">Consultar histórico</button><button id="atual" class="secondary">Saldo atual</button></div></section>
+<section><h2>Nova movimentação</h2><form id="movimento"><label>Conta<select id="conta"><option value="101">Conta 101</option><option value="102">Conta 102</option></select></label><label>Tipo<select id="tipo"><option value="credito">Crédito</option><option value="debito">Débito</option></select></label><label>Valor (R$)<input id="valor" type="text" inputmode="decimal" placeholder="100,00" required></label><button id="registrar" type="submit">Registrar movimentação</button></form><p class="muted">Se ocorrer uma falha, repita a mesma operação sem alterar os campos.</p></section>
+</div>
+<p id="mensagem" role="status" aria-live="polite"></p>
+<section><h2>Extrato</h2><p class="muted">Até 50 movimentações mais recentes da posição consultada.</p><div class="table"><table><thead><tr><th>Data e hora</th><th>Conta</th><th>Tipo</th><th>Valor</th></tr></thead><tbody id="extrato"><tr><td colspan="4">Consulte um cliente para começar.</td></tr></tbody></table></div></section>
+</main><footer>BancoMov · Protótipo para estudo de arquitetura de software</footer><script src="/static/app.js"></script>
+</body></html>
